@@ -105,6 +105,10 @@ dialog::backdrop { background: rgb(15 38 32 / 0.8); overflow: hidden; overscroll
 .stops { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin: 0.75rem 0 0; padding: 0; list-style: none; counter-reset: stop; font-size: 0.9375rem; }
 .stops li { counter-increment: stop; }
 .stops li::before { content: counter(stop) ". "; font-weight: 700; }
+.key { display: flex; gap: 1.25rem; margin-top: 0.5rem; font-size: 0.875rem; color: var(--moss); }
+.key span::before { content: ""; display: inline-block; width: 1.75rem; margin-right: 0.5rem; vertical-align: middle; border-top: 4px solid #b8921a; }
+.key .boat::before { border-top-style: dotted; }
+.key .fly::before { border-top-style: dashed; }
 .dlg-route { background: var(--jungle); border-radius: 3px; }
 .dlg-route .route { display: block; width: 100%; height: min(40vh, 18rem); }
 .strip { display: flex; gap: 0.5rem; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }

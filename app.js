@@ -35,13 +35,17 @@ if (star) {
 
 /* a trip's stops on the real map: small and still on a tile, numbered and movable in the dialog */
 const OSM = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const DASH = { road: null, boat: "1 8", fly: "8 10" };
+// the way between the stops: real roads and boats from routes.js, a straight dotted line for a leg not in it yet
+const legs = route => route.slice(1).flatMap((b, i) => ROADS[[route[i][0], route[i][1], b[0], b[1]].join()] || [["boat", [route[i].slice(0, 2), b.slice(0, 2)]]]);
+const drawRoute = (route, weight) => L.featureGroup(legs(route).map(([k, pts]) => L.polyline(pts, { color: "#e5bd34", weight, dashArray: DASH[k], interactive: false })));
 function routeMap(el, t, big) {
-  const m = L.map(el, big ? { scrollWheelZoom: false }
+  const m = L.map(el, big ? { scrollWheelZoom: false, zoomSnap: 0.5 }
     : { zoomSnap: 0, zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, doubleClickZoom: false, scrollWheelZoom: false, boxZoom: false, keyboard: false });
-  const pts = t.route.map(([a, b]) => [a, b]);
-  m.fitBounds(pts, big ? { padding: [30, 30], maxZoom: 11 } : { paddingTopLeft: [18, t.island.soon ? 46 : 18], paddingBottomRight: [18, 105], maxZoom: 10 });
+  const way = drawRoute(t.route, big ? 4 : 3);
+  m.fitBounds(way.getBounds(), big ? { padding: [30, 30], maxZoom: 11 } : { paddingTopLeft: [18, t.island.soon ? 46 : 18], paddingBottomRight: [18, 105], maxZoom: 10 });
   L.tileLayer(OSM, { maxZoom: 16, attribution: "&copy; OpenStreetMap" }).addTo(m);
-  L.polyline(pts, { color: "#e5bd34", weight: big ? 4 : 3 }).addTo(m);
+  way.addTo(m);
   t.route.forEach(([a, b, n], i) => big
     ? L.marker([a, b], { icon: L.divIcon({ className: "pin", html: i + 1, iconSize: [24, 24] }), title: n, alt: `${i + 1}. ${n}` }).bindTooltip(`${i + 1}. ${n}`).addTo(m)
     : L.circleMarker([a, b], { radius: 4, color: "#e5bd34", weight: 2, fillColor: "#17332a", fillOpacity: 1 }).addTo(m));
@@ -84,11 +88,10 @@ function pick(id) {
   document.querySelectorAll("#pick .chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.t === id));
   if (!map || !t || !t.route.length) return;
   routeLayer.clearLayers();
-  const pts = t.route.map(([a, b]) => [a, b]);
-  L.polyline(pts, { color: "#e5bd34", weight: 4 }).addTo(routeLayer);
+  const way = drawRoute(t.route, 4).addTo(routeLayer);
   t.route.forEach(([a, b, n], i) => L.circleMarker([a, b], { radius: 6, color: "#e5bd34", weight: 2, fillColor: "#17332a", fillOpacity: 1 })
     .bindTooltip(`${i + 1}. ${n}`).addTo(routeLayer));
-  map.fitBounds(pts, { padding: [40, 40], maxZoom: 10 });
+  map.fitBounds(way.getBounds(), { padding: [40, 40], maxZoom: 10 });
 }
 function choose(id) {
   render(id);
@@ -119,12 +122,13 @@ function openTrip(id) {
   if (!t) return;
   const name = label(t), ph = photos(t), link = wa(`Hi, I’m interested in the ${name} loop.`), art = sketch(t.route, "route"), soon = t.island.soon;
   const mapped = window.L && t.route.length > 1;
+  const kinds = ["road", "boat", "fly"].filter(k => legs(t.route).some(x => x[0] === k));
   dropDlgMap();
   $("#trip-body").innerHTML = `
     <div class="dlg-head"><h3 id="trip-title">${esc(name)}</h3><button class="btn ghost" data-close>Close</button></div>
     ${soon ? `<p class="soon-note"><span class="soon">Coming soon</span>${OPEN ? `Our guides run the ${esc(OPEN.name)} loops first.` : ""}</p>` : ""}
     ${ph.length || t.video ? `<div class="strip" tabindex="0" role="group" aria-label="${esc(name)} photos">${t.video ? `<video src="img/${t.island.id}/${t.id}.mp4" autoplay muted loop playsinline controls aria-label="${esc(name)} video"></video>` : ""}${ph.map((p, i) => `<img src="${p}" alt="${esc(name)} photo ${i + 1}" loading="lazy" onerror="this.remove()">`).join("")}</div>` : !mapped && art ? `<div class="dlg-route">${art}</div>` : ""}
-    ${mapped ? `<div class="dlg-map" id="dlg-map" role="region" aria-label="Map of the ${esc(name)} loop"></div><ol class="stops">${t.route.map(s => `<li>${esc(s[2])}</li>`).join("")}</ol>` : ""}
+    ${mapped ? `<div class="dlg-map" id="dlg-map" role="region" aria-label="Map of the ${esc(name)} loop"></div><ol class="stops">${t.route.map(s => `<li>${esc(s[2])}</li>`).join("")}</ol>${kinds.length > 1 ? `<p class="key">${kinds.map(k => `<span class="${k}">${{ road: "Road", boat: "Boat", fly: "Flight" }[k]}</span>`).join("")}</p>` : ""}` : ""}
     ${facts(t).length ? `<div class="facts">${facts(t).map(f => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
     ${t.price && SITE.priceNote && !soon ? `<p class="note">${esc(SITE.priceNote)}</p>` : ""}
     ${t.pitch ? `<p>${esc(t.pitch)}</p>` : ""}

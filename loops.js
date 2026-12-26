@@ -4,6 +4,7 @@
 // Example: img/lombok/lombok-highlights-01.webp
 // Video: set video: true and put a vertical clip at img/<island id>/<trip id>.mp4. It plays first in the photo strip.
 // route: stops in driving order as [latitude, longitude, "name"]. Pins are approximate, check them on the map.
+// After changing a route, run: node tools/make-routes.mjs   It finds the roads and boats between the stops.
 // options: ways to travel. The visitor taps one and it goes into the WhatsApp or email message.
 // months: the best window, shown on the trip tile. when: recommended dates as ["months", "what's on", "why go then"]; the visitor taps one to ask about it.
 // price: shown on the tile and in the loop, e.g. "From USD 320". SITE.priceNote says what every price includes.
@@ -47,18 +48,18 @@ const LOOPS = [
     trip("lombok-gili", "Gili", {
       days: 5, price: "From USD 520", months: "May to Sep", when: [LOMBOK_DRY, QUIET_GILIS, ...LOMBOK_FEASTS],
       plan: ["Sukarara weaving village", "Sade Sasak village and Kuta Mandalika", "Tanjung Aan beach and Merese Hill sunset", "Senaru village and waterfalls", "Gili Trawangan day trip with snorkeling"],
-      route: [[-8.75, 116.26, "Sukarara"], [-8.84, 116.29, "Sade village"], [-8.89, 116.28, "Kuta Mandalika"], [-8.91, 116.32, "Tanjung Aan"], [-8.35, 116.41, "Senaru"], [-8.35, 116.03, "Gili Trawangan"]]
+      route: [[-8.75, 116.26, "Sukarara"], [-8.84, 116.29, "Sade village"], [-8.89, 116.28, "Kuta Mandalika"], [-8.91, 116.32, "Tanjung Aan"], [-8.3, 116.4, "Senaru"], [-8.35, 116.03, "Gili Trawangan"]]
     }),
     trip("lombok-gili-beaches", "Gili and beaches", {
       days: 7, price: "From USD 720", months: "May to Sep", when: [LOMBOK_DRY, QUIET_GILIS, ...LOMBOK_FEASTS],
       plan: ["Banyumulek pottery village and Sukarara weaving village", "Sade Sasak village and Kuta Mandalika", "Tanjung Aan and hidden beaches, Merese Hill sunset", "Free day in Kuta Mandalika", "Senaru village and waterfalls, Malimbu Hill sunset", "Gili Trawangan, snorkeling", "Gili Meno and Gili Air, then the boat back to Lombok"],
-      route: [[-8.63, 116.06, "Banyumulek"], [-8.75, 116.26, "Sukarara"], [-8.84, 116.29, "Sade village"], [-8.89, 116.28, "Kuta Mandalika"], [-8.91, 116.32, "Tanjung Aan"], [-8.91, 116.35, "Merese Hill"], [-8.35, 116.41, "Senaru"], [-8.41, 116.06, "Malimbu Hill"], [-8.35, 116.03, "Gili Trawangan"], [-8.35, 116.06, "Gili Meno"], [-8.36, 116.08, "Gili Air"]]
+      route: [[-8.63, 116.06, "Banyumulek"], [-8.75, 116.26, "Sukarara"], [-8.84, 116.29, "Sade village"], [-8.89, 116.28, "Kuta Mandalika"], [-8.91, 116.32, "Tanjung Aan"], [-8.91, 116.35, "Merese Hill"], [-8.3, 116.4, "Senaru"], [-8.41, 116.06, "Malimbu Hill"], [-8.35, 116.03, "Gili Trawangan"], [-8.35, 116.06, "Gili Meno"], [-8.36, 116.08, "Gili Air"]]
     }),
     trip("lombok-grand", "Grand loop", {
       days: 10, price: "From USD 990", months: "May to Sep", when: [LOMBOK_DRY, QUIET_GILIS, ...LOMBOK_FEASTS],
       pitch: "The whole island in 10 days: Sasak villages and the south coast, Pink Beach, waterfalls and rice fields under Rinjani, then three Gili islands.",
       plan: ["Banyumulek pottery village and Sukarara weaving village", "Sade Sasak village and Kuta Mandalika", "Selong Belanak and Mawun beaches, Merese Hill sunset", "Boat trip to Pink Beach on the east coast, with snorkeling", "Benang Kelambu waterfall and the Tetebatu rice fields", "Sembalun valley and the Pergasingan Hill hike", "Senaru village and waterfalls, Malimbu Hill sunset", "Gili Trawangan, snorkeling", "Gili Meno and Gili Air", "Free morning on Gili Air, then the boat back to Lombok"],
-      route: [[-8.63, 116.06, "Banyumulek"], [-8.75, 116.26, "Sukarara"], [-8.84, 116.29, "Sade village"], [-8.89, 116.28, "Kuta Mandalika"], [-8.87, 116.16, "Selong Belanak"], [-8.91, 116.35, "Merese Hill"], [-8.86, 116.58, "Pink Beach"], [-8.55, 116.35, "Benang Kelambu"], [-8.53, 116.44, "Tetebatu"], [-8.36, 116.53, "Sembalun"], [-8.35, 116.41, "Senaru"], [-8.41, 116.06, "Malimbu Hill"], [-8.35, 116.03, "Gili Trawangan"], [-8.35, 116.06, "Gili Meno"], [-8.36, 116.08, "Gili Air"]]
+      route: [[-8.63, 116.06, "Banyumulek"], [-8.75, 116.26, "Sukarara"], [-8.84, 116.29, "Sade village"], [-8.89, 116.28, "Kuta Mandalika"], [-8.87, 116.16, "Selong Belanak"], [-8.91, 116.35, "Merese Hill"], [-8.86, 116.58, "Pink Beach"], [-8.55, 116.35, "Benang Kelambu"], [-8.53, 116.44, "Tetebatu"], [-8.36, 116.53, "Sembalun"], [-8.3, 116.4, "Senaru"], [-8.41, 116.06, "Malimbu Hill"], [-8.35, 116.03, "Gili Trawangan"], [-8.35, 116.06, "Gili Meno"], [-8.36, 116.08, "Gili Air"]]
     }),
     trip("lombok-tailor-made", "Tailor-made", {
       days: "10+", price: "From USD 95 a day", months: "May to Sep", when: [LOMBOK_DRY, QUIET_GILIS, ...LOMBOK_FEASTS],
