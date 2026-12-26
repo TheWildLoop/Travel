@@ -2,9 +2,10 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const wa = text => SITE.whatsapp ? `https://wa.me/${SITE.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(text)}` : "";
 
-// Only trips with days above 0 are live. Islands without a live trip stay hidden.
-const TRIPS = LOOPS.flatMap(l => l.trips.map(t => ({ ...t, island: l }))).filter(t => t.days > 0);
+// Only trips with days above 0 are live ("10+" counts). Islands without a live trip stay hidden.
+const TRIPS = LOOPS.flatMap(l => l.trips.map(t => ({ ...t, island: l }))).filter(t => parseInt(t.days) > 0);
 const ISLANDS = LOOPS.filter(l => TRIPS.some(t => t.island === l));
+const OPEN = ISLANDS.find(l => !l.soon); // the island people can book now; the others say "Coming soon"
 const label = t => t.name ? `${t.island.name} ${t.name}` : t.island.name;
 const photos = t => Array.from({ length: t.photos }, (_, i) => `img/${t.island.id}/${t.id}-${String(i + 1).padStart(2, "0")}.webp`);
 const facts = t => [t.days && `${t.days} days`, t.price, t.months && `Best ${t.months}`].filter(Boolean);
@@ -25,8 +26,8 @@ function sketch(route, cls) {
   return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" pathLength="1"/>${p.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8"/>`).join("")}</svg>`;
 }
 
-/* hero: trace the trip with the most stops */
-const star = TRIPS.reduce((a, t) => t.route.length > a.route.length ? t : a, TRIPS[0]);
+/* hero: trace the bookable trip with the most stops */
+const star = TRIPS.filter(t => !t.island.soon).reduce((a, t) => !a || t.route.length > a.route.length ? t : a, null);
 if (star) {
   $(".word").insertAdjacentHTML("afterend", `<div class="hero-art">${sketch(star.route, "hero-route")}</div>`);
   $("#traced").innerHTML = `The yellow line is a real loop: <a href="#${star.id}">${esc(label(star))}, ${star.days} days</a>`;
@@ -35,7 +36,7 @@ if (star) {
 /* loops list and filter */
 const tile = t => {
   const p = photos(t)[0];
-  return `<button class="tile" data-id="${t.id}">${sketch(t.route, "route")}${p ? `<img src="${p}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="cap"><b>${esc(t.name || t.island.name)}</b>${esc(facts(t).join(", "))}</span></button>`;
+  return `<button class="tile" data-id="${t.id}">${sketch(t.route, "route")}${p ? `<img src="${p}" alt="" loading="lazy" onerror="this.remove()">` : ""}${t.island.soon ? '<span class="soon">Coming soon</span>' : ""}<span class="cap"><b>${esc(t.name || t.island.name)}</b>${esc(facts(t).join(", "))}</span></button>`;
 };
 
 function render(f = "all") {
@@ -65,7 +66,7 @@ function pick(id) {
 function choose(id) {
   render(id);
   const l = ISLANDS.find(x => x.id === id), ts = TRIPS.filter(t => t.island === l);
-  $("#pick").innerHTML = l ? `<p class="pick-title">Loops suggested by our guides in ${esc(l.name)}</p>${ts.length > 1 ? `<div class="chips">${ts.map(t => `<button class="chip" data-t="${t.id}">${esc(t.name || l.name)}, ${t.days} days</button>`).join("")}</div>` : ""}` : "";
+  $("#pick").innerHTML = l ? `<p class="pick-title">${l.soon ? "Coming soon in" : "Loops suggested by our guides in"} ${esc(l.name)}</p>${ts.length > 1 ? `<div class="chips">${ts.map(t => `<button class="chip" data-t="${t.id}">${esc(t.name || l.name)}, ${t.days} days</button>`).join("")}</div>` : ""}` : "";
   if (l) pick(ts[0].id); else showAll();
 }
 
@@ -79,8 +80,8 @@ if (window.L && ISLANDS.length) {
   map = L.map("map", { scrollWheelZoom: false });
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 14, attribution: "&copy; OpenStreetMap" }).addTo(map);
   routeLayer = L.layerGroup().addTo(map);
-  ISLANDS.forEach(l => L.circleMarker([l.lat, l.lng], { radius: 9, color: "#1c211e", weight: 2, fillColor: "#e5bd34", fillOpacity: 1 })
-    .addTo(map).bindTooltip(l.name).on("click", () => choose(l.id)));
+  ISLANDS.forEach(l => L.circleMarker([l.lat, l.lng], { radius: 9, color: "#1c211e", weight: 2, fillColor: l.soon ? "#b9c4b8" : "#e5bd34", fillOpacity: 1 })
+    .addTo(map).bindTooltip(l.soon ? `${l.name}, coming soon` : l.name).on("click", () => choose(l.id)));
   showAll();
 }
 
@@ -89,21 +90,39 @@ const dlg = $("#trip");
 function openTrip(id) {
   const t = TRIPS.find(x => x.id === id);
   if (!t) return;
-  const name = label(t), ph = photos(t), link = wa(`Hi, I’m interested in the ${name} loop.`), art = sketch(t.route, "route");
+  const name = label(t), ph = photos(t), link = wa(`Hi, I’m interested in the ${name} loop.`), art = sketch(t.route, "route"), soon = t.island.soon;
   $("#trip-body").innerHTML = `
-    <div class="dlg-head"><h3>${esc(name)}</h3><button class="btn ghost" data-close>Close</button></div>
-    ${ph.length || t.video ? `<div class="strip">${t.video ? `<video src="img/${t.island.id}/${t.id}.mp4" autoplay muted loop playsinline controls aria-label="${esc(name)} video"></video>` : ""}${ph.map((p, i) => `<img src="${p}" alt="${esc(name)} photo ${i + 1}" loading="lazy" onerror="this.remove()">`).join("")}</div>` : art && `<div class="dlg-route">${art}</div>`}
+    <div class="dlg-head"><h3 id="trip-title">${esc(name)}</h3><button class="btn ghost" data-close>Close</button></div>
+    ${soon ? `<p class="soon-note"><span class="soon">Coming soon</span>${OPEN ? `Our guides run the ${esc(OPEN.name)} loops first.` : ""}</p>` : ""}
+    ${ph.length || t.video ? `<div class="strip" tabindex="0" role="group" aria-label="${esc(name)} photos">${t.video ? `<video src="img/${t.island.id}/${t.id}.mp4" autoplay muted loop playsinline controls aria-label="${esc(name)} video"></video>` : ""}${ph.map((p, i) => `<img src="${p}" alt="${esc(name)} photo ${i + 1}" loading="lazy" onerror="this.remove()">`).join("")}</div>` : art && `<div class="dlg-route">${art}</div>`}
     ${facts(t).length ? `<div class="facts">${facts(t).map(f => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
+    ${t.price && SITE.priceNote && !soon ? `<p class="note">${esc(SITE.priceNote)}</p>` : ""}
     ${t.pitch ? `<p>${esc(t.pitch)}</p>` : ""}
     ${t.youtube ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(t.youtube)}" title="${esc(name)} video" loading="lazy" allowfullscreen></iframe>` : ""}
     ${t.plan.length ? `<ol class="plan">${t.plan.map((d, i) => `<li><b>Day ${i + 1}</b>${esc(d)}</li>`).join("")}</ol>` : ""}
-    ${t.when.length ? `<p><b>When to go</b><br>Tap a date to ask about it.</p><ul class="when">${t.when.map(([m, what, why]) => `<li><a href="${esc(ask(name, `${m} (${what})`))}" target="_blank" rel="noopener"><b>${esc(m)}</b><span>${esc(what)}</span><small>${esc(why)}</small></a></li>`).join("")}</ul>` : ""}
-    ${t.options.length ? `<p><b>Choose how you travel</b></p><div class="opts">${t.options.map(o => `<a class="btn ghost" href="${esc(ask(name, o))}" target="_blank" rel="noopener">${esc(o)}</a>`).join("")}</div>` : ""}
-    <a class="btn" href="${link || `mailto:${SITE.email}?subject=${encodeURIComponent(name)}`}" target="_blank" rel="noopener">${link ? "Ask about this loop on WhatsApp" : "Ask about this loop by email"}</a>`;
+    ${t.when.length ? `<p><b>When to go</b>${soon ? "" : "<br>Tap a date to ask about it."}</p><ul class="when">${t.when.map(([m, what, why]) => {
+      const row = `<b>${esc(m)}</b><span>${esc(what)}</span><small>${esc(why)}</small>`;
+      return soon ? `<li><div>${row}</div></li>` : `<li><a href="${esc(ask(name, `${m} (${what})`))}" target="_blank" rel="noopener">${row}</a></li>`;
+    }).join("")}</ul>` : ""}
+    ${t.options.length && !soon ? `<p><b>${esc(t.ask || "Choose how you travel")}</b></p><div class="opts">${t.options.map(o => `<a class="btn ghost" href="${esc(ask(name, o))}" target="_blank" rel="noopener">${esc(o)}</a>`).join("")}</div>` : ""}
+    ${soon ? (OPEN ? `<button class="btn" data-close data-f="${OPEN.id}">See the ${esc(OPEN.name)} loops</button>` : "")
+      : `<p class="note">No payment now. We check your dates first, then send a secure link for a 30% deposit. <a href="#booking" data-close>How booking works</a></p>
+    <a class="btn" href="${link || `mailto:${SITE.email}?subject=${encodeURIComponent(name)}`}" target="_blank" rel="noopener">${link ? "Check dates on WhatsApp" : "Check dates by email"}</a>`}`;
   dlg.showModal();
   history.replaceState(null, "", "#" + id);
 }
-dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+dlg.addEventListener("click", e => {
+  const c = e.target.closest("[data-close]");
+  if (!c) return;
+  dlg.close();
+  if (c.dataset.f) { choose(c.dataset.f); $("#where").scrollIntoView(); } // "See the Lombok loops" from a coming-soon trip
+});
+// closedby="any" closes on a backdrop tap; Safari lacks it, so check the tap landed outside the box
+if (!("closedBy" in HTMLDialogElement.prototype)) dlg.addEventListener("click", e => {
+  if (e.target !== dlg) return;
+  const r = dlg.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+});
 dlg.addEventListener("close", () => { $("#trip-body").innerHTML = ""; history.replaceState(null, "", location.pathname + location.search); });
 window.addEventListener("hashchange", () => openTrip(location.hash.slice(1)));
 openTrip(location.hash.slice(1));
@@ -121,3 +140,5 @@ const hello = wa("Hi, I’d like to plan a loop.");
 if (hello) { const b = $(".wa"); b.href = hello; b.hidden = false; }
 $("#contact-links").innerHTML = [["WhatsApp", hello], ["Instagram", SITE.instagram && `https://instagram.com/${SITE.instagram}`], ["TikTok", SITE.tiktok && `https://tiktok.com/@${SITE.tiktok}`], ["Email", `mailto:${SITE.email}`]]
   .filter(([, u]) => u).map(([n, u]) => `<a class="btn${n === "WhatsApp" ? "" : " ghost"}" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join("");
+// the only contacts that send payment requests, for the "How to check a payment request" box
+$("#official").textContent = [SITE.whatsapp && `WhatsApp +${SITE.whatsapp}`, SITE.email].filter(Boolean).join(" and ");

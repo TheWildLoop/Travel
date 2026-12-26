@@ -6,12 +6,16 @@
 // route: stops in driving order as [latitude, longitude, "name"]. Pins are approximate, check them on the map.
 // options: ways to travel. The visitor taps one and it goes into the WhatsApp or email message.
 // months: the best window, shown on the trip tile. when: recommended dates as ["months", "what's on", "why go then"]; the visitor taps one to ask about it.
+// price: shown on the tile and in the loop, e.g. "From USD 320". SITE.priceNote says what every price includes.
+// soon: true on an island shows its trips as "Coming soon": still visible, with no booking buttons. Remove it to open the island.
+// days can be text such as "10+" for an open-length trip. ask: the title above its options (default "Choose how you travel").
 
 const SITE = {
   email: "leo.thewildloop@gmail.com",
   whatsapp: "60132903570", // digits with country code, no plus. Empty hides the WhatsApp buttons.
   instagram: "the_wild_loop_travel", // handle without @
-  tiktok: "the_wild_loop" // handle without @
+  tiktok: "the_wild_loop", // handle without @
+  priceNote: "Per person, for 2 people sharing. Includes your guide, a private car with driver, guesthouse nights with breakfast, boats and entrance fees. Not included: flights, other meals and travel insurance."
 };
 
 const trip = (id, name = "", extra = {}) => ({
@@ -36,27 +40,35 @@ const TOBA_WHEN = [
 const LOOPS = [
   { id: "lombok", name: "Lombok", lat: -8.65, lng: 116.32, trips: [
     trip("lombok-highlights", "Highlights", {
-      days: 3, months: "May to Sep", when: [LOMBOK_DRY, ...LOMBOK_FEASTS],
+      days: 3, price: "From USD 320", months: "May to Sep", when: [LOMBOK_DRY, ...LOMBOK_FEASTS],
       plan: ["Banyumulek pottery village and Sukarara weaving village", "Sade Sasak village and Kuta Mandalika", "Tanjung Aan beach and Merese Hill sunset"],
       route: [[-8.63, 116.06, "Banyumulek"], [-8.75, 116.26, "Sukarara"], [-8.84, 116.29, "Sade village"], [-8.89, 116.28, "Kuta Mandalika"], [-8.91, 116.32, "Tanjung Aan"], [-8.91, 116.35, "Merese Hill"]]
     }),
-    trip("lombok-waterfalls", "Waterfalls", {
-      days: 4, months: "May to Sep", when: [LOMBOK_DRY, ...LOMBOK_FEASTS],
-      plan: ["Banyumulek pottery village and Sukarara weaving village", "Sade Sasak village and Kuta Mandalika", "Tanjung Aan beach and Merese Hill sunset", "Senaru village and waterfalls, Malimbu Hill sunset"],
-      route: [[-8.63, 116.06, "Banyumulek"], [-8.75, 116.26, "Sukarara"], [-8.84, 116.29, "Sade village"], [-8.89, 116.28, "Kuta Mandalika"], [-8.91, 116.32, "Tanjung Aan"], [-8.91, 116.35, "Merese Hill"], [-8.35, 116.41, "Senaru"], [-8.41, 116.06, "Malimbu Hill"]]
-    }),
     trip("lombok-gili", "Gili", {
-      days: 5, months: "May to Sep", when: [LOMBOK_DRY, QUIET_GILIS, ...LOMBOK_FEASTS],
+      days: 5, price: "From USD 520", months: "May to Sep", when: [LOMBOK_DRY, QUIET_GILIS, ...LOMBOK_FEASTS],
       plan: ["Sukarara weaving village", "Sade Sasak village and Kuta Mandalika", "Tanjung Aan beach and Merese Hill sunset", "Senaru village and waterfalls", "Gili Trawangan day trip with snorkeling"],
       route: [[-8.75, 116.26, "Sukarara"], [-8.84, 116.29, "Sade village"], [-8.89, 116.28, "Kuta Mandalika"], [-8.91, 116.32, "Tanjung Aan"], [-8.35, 116.41, "Senaru"], [-8.35, 116.03, "Gili Trawangan"]]
     }),
     trip("lombok-gili-beaches", "Gili and beaches", {
-      days: 6, months: "May to Sep", when: [LOMBOK_DRY, QUIET_GILIS, ...LOMBOK_FEASTS],
-      plan: ["Sade Sasak village and Kuta Mandalika", "Tanjung Aan and hidden beaches", "Free day in Kuta Mandalika", "Senaru village and waterfalls", "Gili Trawangan, snorkeling", "Gili Meno and Gili Air"],
-      route: [[-8.84, 116.29, "Sade village"], [-8.89, 116.28, "Kuta Mandalika"], [-8.91, 116.32, "Tanjung Aan"], [-8.35, 116.41, "Senaru"], [-8.35, 116.03, "Gili Trawangan"], [-8.35, 116.06, "Gili Meno"], [-8.36, 116.08, "Gili Air"]]
+      days: 7, price: "From USD 720", months: "May to Sep", when: [LOMBOK_DRY, QUIET_GILIS, ...LOMBOK_FEASTS],
+      plan: ["Banyumulek pottery village and Sukarara weaving village", "Sade Sasak village and Kuta Mandalika", "Tanjung Aan and hidden beaches, Merese Hill sunset", "Free day in Kuta Mandalika", "Senaru village and waterfalls, Malimbu Hill sunset", "Gili Trawangan, snorkeling", "Gili Meno and Gili Air, then the boat back to Lombok"],
+      route: [[-8.63, 116.06, "Banyumulek"], [-8.75, 116.26, "Sukarara"], [-8.84, 116.29, "Sade village"], [-8.89, 116.28, "Kuta Mandalika"], [-8.91, 116.32, "Tanjung Aan"], [-8.91, 116.35, "Merese Hill"], [-8.35, 116.41, "Senaru"], [-8.41, 116.06, "Malimbu Hill"], [-8.35, 116.03, "Gili Trawangan"], [-8.35, 116.06, "Gili Meno"], [-8.36, 116.08, "Gili Air"]]
+    }),
+    trip("lombok-grand", "Grand loop", {
+      days: 10, price: "From USD 990", months: "May to Sep", when: [LOMBOK_DRY, QUIET_GILIS, ...LOMBOK_FEASTS],
+      pitch: "The whole island in 10 days: Sasak villages and the south coast, Pink Beach, waterfalls and rice fields under Rinjani, then three Gili islands.",
+      plan: ["Banyumulek pottery village and Sukarara weaving village", "Sade Sasak village and Kuta Mandalika", "Selong Belanak and Mawun beaches, Merese Hill sunset", "Boat trip to Pink Beach on the east coast, with snorkeling", "Benang Kelambu waterfall and the Tetebatu rice fields", "Sembalun valley and the Pergasingan Hill hike", "Senaru village and waterfalls, Malimbu Hill sunset", "Gili Trawangan, snorkeling", "Gili Meno and Gili Air", "Free morning on Gili Air, then the boat back to Lombok"],
+      route: [[-8.63, 116.06, "Banyumulek"], [-8.75, 116.26, "Sukarara"], [-8.84, 116.29, "Sade village"], [-8.89, 116.28, "Kuta Mandalika"], [-8.87, 116.16, "Selong Belanak"], [-8.91, 116.35, "Merese Hill"], [-8.86, 116.58, "Pink Beach"], [-8.55, 116.35, "Benang Kelambu"], [-8.53, 116.44, "Tetebatu"], [-8.36, 116.53, "Sembalun"], [-8.35, 116.41, "Senaru"], [-8.41, 116.06, "Malimbu Hill"], [-8.35, 116.03, "Gili Trawangan"], [-8.35, 116.06, "Gili Meno"], [-8.36, 116.08, "Gili Air"]]
+    }),
+    trip("lombok-tailor-made", "Tailor-made", {
+      days: "10+", price: "From USD 95 a day", months: "May to Sep", when: [LOMBOK_DRY, QUIET_GILIS, ...LOMBOK_FEASTS],
+      pitch: "More than 10 days, planned with our guide. Start from the Grand loop and add what you love: a Mount Rinjani trek, more days on the Gilis, surf in the south, or the ferry to Sumbawa for Kenawa island, Moyo island and its Mata Jitu waterfall, the whale sharks of Saleh Bay and the waves of Lakey Peak.",
+      ask: "Tell our guide what you'd like",
+      options: ["Add Sumbawa", "Climb Mount Rinjani", "More days on the Gilis", "Surf in the south", "Something else"],
+      route: [[-8.58, 116.12, "Mataram, Lombok"], [-8.5, 116.67, "Kayangan port"], [-8.55, 116.83, "Poto Tano, Sumbawa"], [-8.49, 116.83, "Kenawa island"], [-8.25, 117.55, "Moyo island"], [-8.8, 118.37, "Lakey Peak"]]
     })
   ] },
-  { id: "sulawesi", name: "Sulawesi", lat: -1.4, lng: 121.4, trips: [
+  { id: "sulawesi", name: "Sulawesi", lat: -1.4, lng: 121.4, soon: true, trips: [
     trip("sulawesi-toraja", "Toraja", {
       days: 7, months: "Jun to Sep", options: RIDES,
       when: [
@@ -69,7 +81,7 @@ const LOOPS = [
       route: [[-2.97, 119.9, "Rantepao"], [-2.99, 119.92, "Ke'te Kesu"], [-3.03, 119.89, "Londa"], [-3.07, 119.86, "Lemo"], [-3.1, 119.85, "Makale"], [-2.91, 119.89, "Batutumonga"]]
     })
   ] },
-  { id: "sumatra", name: "Sumatra", lat: -0.6, lng: 101.3, trips: [
+  { id: "sumatra", name: "Sumatra", lat: -0.6, lng: 101.3, soon: true, trips: [
     trip("sumatra-north", "North", {
       days: 7, months: "May to Sep", options: RIDES,
       when: [["May to Sep", "Dry season", "Drier trails for the Bukit Lawang jungle trek and the Sibayak sunrise hike, and orangutans are easier to spot."], ...TOBA_WHEN],
@@ -94,7 +106,7 @@ const LOOPS = [
       route: [[-2.98, 104.77, "Palembang"], [-4.02, 103.24, "Pagar Alam"], [-4.87, 103.92, "Lake Ranau"]]
     })
   ] },
-  { id: "raja-ampat", name: "Raja Ampat", lat: -0.5, lng: 130.5, trips: [
+  { id: "raja-ampat", name: "Raja Ampat", lat: -0.5, lng: 130.5, soon: true, trips: [
     trip("raja-ampat", "", {
       days: 7, months: "Oct to Apr",
       when: [
@@ -106,7 +118,7 @@ const LOOPS = [
     })
   ] },
   // Borneo shows only its reel until its photos are picked.
-  { id: "borneo", name: "Borneo", lat: 3.7, lng: 114.2, trips: [
+  { id: "borneo", name: "Borneo", lat: 3.7, lng: 114.2, soon: true, trips: [
     trip("borneo-sarawak-sabah", "Sarawak and Sabah", {
       days: 14, photos: 0, video: true, months: "Mar to Oct",
       when: [

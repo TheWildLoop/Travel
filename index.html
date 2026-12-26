@@ -6,6 +6,7 @@
   <title>The Wild Loop | Trips across Indonesia</title>
   <meta name="description" content="Trips across the islands of Indonesia with local guides. Markets, fishing villages, volcanoes and the people who live there. Based in Lombok.">
   <meta name="color-scheme" content="only light">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#17332a">
   <meta property="og:type" content="website">
   <meta property="og:title" content="The Wild Loop">
@@ -20,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,6 +29,7 @@
     <nav>
       <a href="#where">Loops</a>
       <a href="#guides-sec">Guides</a>
+      <a href="#booking">Booking</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>
@@ -61,6 +63,22 @@
       <div class="guides" id="guides"></div>
     </section>
 
+    <section class="sec" id="booking">
+      <h2>How booking works</h2>
+      <ol class="steps">
+        <li><b>Message us.</b> Tap a loop and send us your dates on WhatsApp or by email.</li>
+        <li><b>Get your plan and price.</b> Within 24 hours we send the day plan and the total. Nothing to pay yet.</li>
+        <li><b>Hold your dates with a 30% deposit.</b> We send you a secure card payment link. It shows our Lombok company's name, the amount and your booking reference.</li>
+        <li><b>Pay the rest 30 days before you start.</b> Booking less than 30 days ahead? You pay it all at once.</li>
+      </ol>
+      <p>Cancel more than 30 days before you start and your deposit stays as credit for new dates within 12 months. Between 30 and 15 days, half of the rest comes back. Under 15 days there's no refund, but a friend can take your place for free. If we cancel, or the trip can't run, you get all your money back within 14 days. If the weather, the sea or a park closure stops one activity, your guide swaps in the best safe alternative. Tailor-made trips get their own quote.</p>
+      <p>You need travel insurance with medical and evacuation cover.</p>
+      <div class="check">
+        <h3>How to check a payment request</h3>
+        <p>We only message you from <b id="official"></b>. Every payment goes through a secure card page that shows our company's name, the amount in Indonesian rupiah and the booking reference we sent you first. We never ask for a bank transfer to a person, Wise or Western Union, crypto, gift cards, or your card number in a chat. If a message doesn't match, don't pay: contact us from this page.</p>
+      </div>
+    </section>
+
     <section class="sec dark" id="contact">
       <h2>Tell us where you want to go</h2>
       <p class="lead">Based in Lombok, Indonesia.</p>
@@ -70,9 +88,9 @@
 
   <a class="btn wa" hidden target="_blank" rel="noopener">WhatsApp</a>
 
-  <dialog id="trip" aria-label="Loop details"><div class="dlg-body" id="trip-body"></div></dialog>
+  <dialog id="trip" closedby="any" aria-labelledby="trip-title"><div class="dlg-body" id="trip-body"></div></dialog>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="loops.js"></script>
   <script src="app.js"></script>
 </body>
